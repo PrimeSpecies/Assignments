@@ -1,0 +1,158 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title class="font-manrope font-bold">Export</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+
+  <!-- All-time Summary Card -->
+  <ion-card class="rounded-2xl shadow-lg bg-gradient-to-br from-primary to-[#003461] text-on-primary mb-4">
+    <ion-card-header>
+      <ion-card-subtitle class="text-on-primary/70 tracking-widest uppercase text-[10px] mb-1">
+        All-Time Portfolio
+      </ion-card-subtitle>
+      <ion-card-title style="font-size: 36px;" class="font-bold">
+        {{ allTimeNet | currency:'USD' }}
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="flex justify-between text-sm">
+        <div>
+          <p class="text-[10px] uppercase tracking-widest opacity-70">Income</p>
+          <p class="font-bold text-green-300">{{ allTimeIncome | currency:'USD' }}</p>
+        </div>
+        <div class="text-right">
+          <p class="text-[10px] uppercase tracking-widest opacity-70">Expenses</p>
+          <p class="font-bold text-red-300">{{ allTimeExpenses | currency:'USD' }}</p>
+        </div>
+        <div class="text-right">
+          <p class="text-[10px] uppercase tracking-widest opacity-70">Entries</p>
+          <p class="font-bold">{{ allItems.length }}</p>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Date Range Pickers -->
+  <p class="text-xs uppercase tracking-widest opacity-50 px-1 mb-2">Generate Report</p>
+
+  <ion-list lines="none" class="bg-transparent mb-4">
+
+    <ion-item class="rounded-xl bg-surface-container-low mb-3">
+      <ion-label>
+        <p class="text-[10px] uppercase tracking-widest opacity-60">Start Date</p>
+      </ion-label>
+      <ion-datetime-button datetime="startPicker" slot="end"></ion-datetime-button>
+      <ion-modal [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime
+            id="startPicker"
+            presentation="date"
+            [(ngModel)]="startDate"
+            (ionChange)="applyDateFilter()"
+            [max]="endDate">
+          </ion-datetime>
+        </ng-template>
+      </ion-modal>
+    </ion-item>
+
+    <ion-item class="rounded-xl bg-surface-container-low mb-3">
+      <ion-label>
+        <p class="text-[10px] uppercase tracking-widest opacity-60">End Date</p>
+      </ion-label>
+      <ion-datetime-button datetime="endPicker" slot="end"></ion-datetime-button>
+      <ion-modal [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime
+            id="endPicker"
+            presentation="date"
+            [(ngModel)]="endDate"
+            (ionChange)="applyDateFilter()"
+            [min]="startDate">
+          </ion-datetime>
+        </ng-template>
+      </ion-modal>
+    </ion-item>
+
+  </ion-list>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="flex flex-col items-center justify-center mt-8 opacity-40">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p class="text-xs uppercase tracking-widest mt-3">Filtering entries...</p>
+  </div>
+
+  <div *ngIf="!isLoading">
+
+    <!-- Filtered Summary -->
+    <div class="flex justify-between px-1 mb-3">
+      <p class="text-xs uppercase tracking-widest opacity-50">Report Preview</p>
+      <p class="text-xs opacity-50">{{ filteredItems.length }} entr{{ filteredItems.length === 1 ? 'y' : 'ies' }}</p>
+    </div>
+
+    <!-- Period stats -->
+    <div class="flex justify-between rounded-xl px-4 py-3 bg-surface-container-low mb-4">
+      <div class="text-center">
+        <p class="text-[10px] uppercase tracking-widest opacity-60">Income</p>
+        <p class="font-bold text-sm" style="color: var(--ion-color-success)">{{ totalIncome | currency:'USD' }}</p>
+      </div>
+      <div class="text-center">
+        <p class="text-[10px] uppercase tracking-widest opacity-60">Expenses</p>
+        <p class="font-bold text-sm" style="color: var(--ion-color-danger)">{{ totalExpenses | currency:'USD' }}</p>
+      </div>
+      <div class="text-center">
+        <p class="text-[10px] uppercase tracking-widest opacity-60">Net</p>
+        <p class="font-bold text-sm" [style.color]="netBalance >= 0 ? 'var(--ion-color-success)' : 'var(--ion-color-danger)'">
+          {{ netBalance | currency:'USD' }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="filteredItems.length === 0" class="text-center mt-6 mb-6 opacity-40">
+      <ion-icon name="document-text-outline" style="font-size: 48px;"></ion-icon>
+      <p class="text-xs font-bold uppercase tracking-widest mt-2">No entries in this date range</p>
+    </div>
+
+    <!-- Entry preview (latest 5 in range) -->
+    <ion-list lines="none" class="bg-transparent mb-4" *ngIf="filteredItems.length > 0">
+      <ion-item
+        *ngFor="let item of filteredItems.slice(0, 5)"
+        class="mb-2 rounded-xl bg-surface-container-low">
+        <ion-label slot="start">
+          <h2 class="font-bold"
+            [style.color]="item.type === 'income' ? 'var(--ion-color-success)' : 'var(--ion-color-danger)'">
+            {{ item.type === 'income' ? '+' : '-' }}{{ item.amount | currency:'USD' }}
+          </h2>
+          <p class="text-xs uppercase tracking-widest">{{ item.category }}</p>
+        </ion-label>
+        <ion-note slot="end" class="text-[10px]">{{ item.date | date:'shortDate' }}</ion-note>
+      </ion-item>
+      <p *ngIf="filteredItems.length > 5" class="text-center text-xs opacity-40 mt-1 mb-2">
+        + {{ filteredItems.length - 5 }} more entries in this report
+      </p>
+    </ion-list>
+
+    <!-- Export Button -->
+    <ion-button
+      (click)="exportCSV()"
+      expand="block"
+      shape="round"
+      class="h-14"
+      [disabled]="isExporting || filteredItems.length === 0">
+      <ion-spinner *ngIf="isExporting" name="crescent" slot="start"></ion-spinner>
+      <ion-icon *ngIf="!isExporting" name="download-outline" slot="start"></ion-icon>
+      <ion-label class="font-bold tracking-widest uppercase">
+        {{ isExporting ? 'Exporting...' : 'Download CSV Report' }}
+      </ion-label>
+    </ion-button>
+
+    <p class="text-center text-xs opacity-40 mt-4 px-4">
+      CSV includes all entries in the selected range plus an income/expense summary.
+    </p>
+
+  </div>
+
+</ion-content>
+

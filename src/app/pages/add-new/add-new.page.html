@@ -1,0 +1,49 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/ledger"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="font-manrope">Add New Entry</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-list lines="none" class="ion-padding">
+    
+    <ion-item class="rounded-2xl bg-surface-container-low mb-4">
+      <ion-input 
+        label="Amount" 
+        labelPlacement="floating" 
+        type="number" 
+        placeholder="0.00"
+        [(ngModel)]="amount">
+      </ion-input>
+    </ion-item>
+
+    <ion-item class="rounded-2xl bg-surface-container-low mb-4">
+      <ion-select label="Type" [(ngModel)]="type" interface="popover">
+        <ion-select-option value="income">Income (+)</ion-select-option>
+        <ion-select-option value="expense">Expense (-)</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-item class="rounded-2xl bg-surface-container-low mb-4">
+      <ion-select label="Category" labelPlacement="floating" placeholder="Select Category" [(ngModel)]="category">
+        <ion-select-option value="sales">Sales</ion-select-option>
+        <ion-select-option value="purchase">Purchase</ion-select-option>
+        <ion-select-option value="other">Other</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-item class="rounded-2xl bg-surface-container-low mb-8">
+      <ion-label position="stacked">Transaction Date</ion-label>
+      <ion-datetime presentation="date" [(ngModel)]="dateString"></ion-datetime>
+    </ion-item>
+
+    <ion-button (click)="handleSave()" expand="block" shape="round" class="h-14">
+      <ion-icon slot="start" name="save-outline"></ion-icon>
+      <ion-label class="font-bold tracking-widest uppercase">Save Transaction</ion-label>
+    </ion-button>
+
+  </ion-list>
+</ion-content>
